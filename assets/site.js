@@ -2,13 +2,13 @@ import { createPaint } from './paint.js';
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const pointer = matchMedia('(pointer: fine)');
+const smallScreen = matchMedia('(max-width: 940px)');
 const header = document.querySelector('.header');
 const menu = document.querySelector('.menu');
 const navigation = document.querySelector('#navigation');
-const navLinks = [...navigation.querySelectorAll('a')];
-const sections = navLinks.map(link => document.querySelector(link.hash));
+const navLinks = [...document.querySelectorAll('#navigation a, .chapter-nav a')];
+const sections = [...navigation.querySelectorAll('a')].map(link => document.querySelector(link.hash));
 const hero = sections[0];
-const heroArt = document.querySelector('.hero-art');
 const heroVideo = document.querySelector('#hero-video');
 const motionControl = document.querySelector('.motion-control');
 let heroVisible = false;
@@ -22,7 +22,7 @@ const limitedDevice = () => connection?.saveData ||
   (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
 
 function updateEffects() {
-  root.dataset.effects = motion.matches || limitedDevice() ? 'low' : pointer.matches ? 'high' : 'medium';
+  root.dataset.effects = motion.matches || limitedDevice() ? 'low' : pointer.matches && !smallScreen.matches ? 'high' : 'medium';
   root.toggleAttribute('data-paused', document.hidden);
   queueScroll();
   updateBackground();
@@ -31,15 +31,6 @@ function updateEffects() {
 function showImage(image) {
   image.hidden = !image.naturalWidth;
 }
-
-function updateHeroArt() {
-  showImage(heroArt);
-  hero.classList.toggle('has-art', !heroArt.hidden);
-}
-
-heroArt.addEventListener('load', updateHeroArt);
-heroArt.addEventListener('error', updateHeroArt);
-if (heroArt.complete) updateHeroArt();
 
 function setMenu(open) {
   menu.setAttribute('aria-expanded', String(open));
@@ -63,7 +54,8 @@ header.addEventListener('keydown', event => {
 let scrollFrame = 0;
 function updateScroll() {
   scrollFrame = 0;
-  header.classList.toggle('compact', scrollY > 24);
+  const heroBounds = hero.getBoundingClientRect();
+  header.classList.toggle('compact', heroBounds.bottom <= Math.min(280, innerHeight * .42));
   let current = sections[0];
   const marker = Math.max(100, innerHeight * .24);
   for (const section of sections) {
@@ -74,7 +66,7 @@ function updateScroll() {
     if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   });
-  const offset = root.dataset.effects === 'high' ? Math.min(scrollY * .055, 22) : 0;
+  const offset = root.dataset.effects === 'high' && !backgroundPaused ? Math.min(scrollY * .04, 12) : 0;
   hero.style.setProperty('--pan-y', offset + 'px');
 }
 function queueScroll() {
@@ -84,6 +76,7 @@ addEventListener('scroll', queueScroll, { passive: true });
 addEventListener('resize', queueScroll);
 motion.addEventListener('change', updateEffects);
 pointer.addEventListener('change', updateEffects);
+smallScreen.addEventListener('change', updateEffects);
 connection?.addEventListener('change', updateEffects);
 document.addEventListener('visibilitychange', updateEffects);
 updateEffects();
@@ -103,7 +96,9 @@ function updateBackground() {
     return;
   }
 
-  if (!heroVideo.hasAttribute('src')) heroVideo.src = heroVideo.dataset.src;
+  if (!heroVideo.hasAttribute('src')) {
+    heroVideo.src = root.dataset.effects === 'medium' ? heroVideo.dataset.mobileSrc : heroVideo.dataset.src;
+  }
   heroVideo.hidden = false;
   heroVideo.play().catch(() => {
     if (heroVideo.error) heroVideo.hidden = true;
@@ -143,7 +138,7 @@ document.querySelectorAll('.reveal').forEach(element => {
 
 let lightFrame = 0;
 hero.addEventListener('pointermove', event => {
-  if (root.dataset.effects !== 'high' || event.pointerType === 'touch') return;
+  if (root.dataset.effects !== 'high' || event.pointerType === 'touch' || backgroundPaused) return;
   cancelAnimationFrame(lightFrame);
   lightFrame = requestAnimationFrame(() => {
     const rect = hero.getBoundingClientRect();
@@ -202,6 +197,13 @@ async function copyHandle(handle) {
 }
 
 const status = document.querySelector('#copy-status');
+let noticeTimer;
+function showNotice(message) {
+  clearTimeout(noticeTimer);
+  status.textContent = message;
+  status.classList.add('visible');
+  noticeTimer = setTimeout(() => status.classList.remove('visible'), 1900);
+}
 document.querySelectorAll('[data-copy]').forEach(button => {
   let reset;
   const feedback = button.querySelector('.copy-feedback');
@@ -215,10 +217,10 @@ document.querySelectorAll('[data-copy]').forEach(button => {
     clearTimeout(reset);
     if (await copyHandle(handle)) {
       showFeedback('Скопировано');
-      status.textContent = handle + ' скопирован';
+      showNotice(handle + ' скопирован');
     } else {
       showFeedback('Не удалось скопировать');
-      status.textContent = 'Автокопирование недоступно. Имя пользователя ' + handle;
+      showNotice('Не удалось скопировать ' + handle);
     }
     reset = setTimeout(() => {
       if (feedback) feedback.textContent = original;

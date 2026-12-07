@@ -15,7 +15,7 @@
   <header class="header">
     <div class="shell header-inner">
       <a class="brand" href="#home"><span class="seal" aria-hidden="true">С</span> Сладки</a>
-      <button class="menu" type="button" aria-controls="navigation" aria-expanded="false">Меню</button>
+      <button class="menu" type="button" aria-controls="navigation" aria-expanded="false">Меню <span class="diamond" aria-hidden="true"></span></button>
       <nav id="navigation" aria-label="Разделы сайта">
         <a href="#home" aria-current="location">Главная</a>
         <a href="#about">Обо мне</a>
@@ -28,54 +28,66 @@
   <main id="main">
     <section class="hero" id="home" aria-labelledby="hero-title">
       <div class="hero-scene" aria-hidden="true">
-        <img class="hero-art" src="assets/wukong-hero.webp" alt="" fetchpriority="high" hidden>
-        <video id="hero-video" class="hero-art hero-video" data-src="assets/wukong-hero.mp4" muted loop playsinline preload="none" hidden></video>
+        <img class="hero-art" src="assets/wukong-hero.webp" alt="" width="1920" height="1080" fetchpriority="high">
+        <video id="hero-video" class="hero-art hero-video" data-src="assets/wukong-hero.mp4" data-mobile-src="assets/wukong-mobile.mp4" muted loop playsinline preload="none" hidden></video>
         <div class="hero-shade"></div>
         <div class="mist"></div>
         <div class="embers"></div>
       </div>
       <div class="shell hero-body">
+        <nav class="chapter-nav" aria-label="Разделы сайта">
+          <a href="#home" aria-current="location"><span class="diamond" aria-hidden="true"></span>Главная</a>
+          <a href="#about"><span class="diamond" aria-hidden="true"></span>Обо мне</a>
+          <a href="#reviews"><span class="diamond" aria-hidden="true"></span>Отзывы</a>
+          <a href="#contacts"><span class="diamond" aria-hidden="true"></span>Контакты</a>
+        </nav>
         <div class="hero-copy">
-          <p class="eyebrow"><span class="diamond"></span> ЮБА-комьюнити</p>
+          <p class="eyebrow"><span class="diamond" aria-hidden="true"></span> ЮБА-комьюнити</p>
           <h1 id="hero-title">СЛАДКИ</h1>
           <div class="hero-identity">
             <a href="https://t.me/httrogl">@httrogl <span class="external-icon" aria-hidden="true"></span></a>
-            <button type="button" class="copy" data-copy="@httrogl" aria-label="Скопировать @httrogl"><span class="copy-icon" aria-hidden="true"></span><span class="copy-feedback" aria-hidden="true">Скопировать</span></button>
+            <button type="button" class="copy" data-copy="@httrogl" aria-label="Скопировать @httrogl"><span class="copy-icon" aria-hidden="true"></span><span class="copy-feedback" aria-hidden="true">Копировать</span></button>
           </div>
-          <p class="hero-description">Гарант в ЮБА-комьюнити. Провожу сделки бесплатно.</p>
-          <div class="actions">
-            <a class="button gold" href="#reviews">Отзывы <span aria-hidden="true">↓</span></a>
-            <a class="button outline" href="#contacts">Связаться <span aria-hidden="true">↓</span></a>
+          <div class="hero-profile">
+            <p class="hero-role">Гарант в ЮБА-комьюнити</p>
+            <p>Провожу сделки бесплатно. Сейчас ничего не продаю, но продолжаю помогать с обменами.</p>
+            <a class="review-shortcut" href="#reviews"><strong>300+</strong> отзывов <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-actions">
+            <a class="button gold" href="https://t.me/httrogl">Написать мне <span class="external-icon" aria-hidden="true"></span></a>
+            <a class="button" href="https://t.me/+LMT0TNdQpa45Yzgy">Читать отзывы <span class="external-icon" aria-hidden="true"></span></a>
+            <a class="quiet-action" href="https://t.me/kritin">Второй аккаунт <span class="external-icon" aria-hidden="true"></span></a>
+            <a class="quiet-action" href="https://t.me/sladkiyhoma_bot">Бот для связи <span class="external-icon" aria-hidden="true"></span></a>
           </div>
         </div>
-        <figure class="hero-portrait">
-          <img src="assets/avatar.webp" alt="Аватар Сладки" width="780" height="780">
-        </figure>
       </div>
       <div class="shell hero-end"><a href="#about" class="down" aria-label="Перейти к разделу «Обо мне»">↓</a><span></span><button type="button" class="motion-control" aria-controls="hero-video" hidden>Остановить фон</button></div>
     </section>
     <div class="chapters">
     <section class="shell about section" id="about">
-      <figure class="portrait reveal">
-        <img src="assets/avatar.webp" alt="Аватар Сладки" width="780" height="780" loading="lazy">
-        <figcaption><span class="diamond"></span> Сладки <a href="https://t.me/httrogl">@httrogl</a></figcaption>
-      </figure>
-      <div class="reveal prose">
-        <p class="eyebrow"><span class="diamond"></span> Обо мне</p>
-        <h2>Привет,<br>я Сладки.</h2>
-        <p>Провожу сделки в ЮБА бесплатно. Сейчас сам ничего не продаю, но продолжаю помогать с обменами. За всё время накопилось больше 300 отзывов.</p>
-        <a class="text-link" href="https://t.me/httrogl">Написать мне <span class="external-icon" aria-hidden="true"></span></a>
+      <div class="journal reveal">
+        <div>
+          <p class="eyebrow"><span class="diamond" aria-hidden="true"></span> Обо мне</p>
+          <h2>Привет,<br>я Сладки.</h2>
+        </div>
+        <div class="journal-entry">
+          <p>Я гарант в ЮБА-комьюнити. Провожу сделки бесплатно и имею больше 300 отзывов. Сейчас ничего не продаю, но продолжаю активно проводить сделки.</p>
+          <a class="text-link" href="https://t.me/httrogl">Написать @httrogl <span class="external-icon" aria-hidden="true"></span></a>
+        </div>
       </div>
     </section>
     <section class="review-section section" id="reviews">
       <div class="shell review-grid">
         <div class="reveal">
           <p class="eyebrow"><span class="diamond"></span> Отзывы</p>
-          <h2>Отзывы говорят<br>сами за себя.</h2>
-          <p class="muted">Больше 300 отзывов. Можешь сам почитать, что обо мне пишут.</p>
+          <h2>Из первых рук.</h2>
+          <p class="muted">Хочешь узнать обо мне больше? Можешь самостоятельно ознакомиться с отзывами.</p>
           <a class="button gold" href="https://t.me/+LMT0TNdQpa45Yzgy">Читать отзывы <span class="external-icon" aria-hidden="true"></span></a>
         </div>
-        <div class="review-number reveal" aria-label="Больше 300 отзывов"><span><b id="review-count">300</b><sup>+</sup></span></div>
+        <figure class="review-number reveal" role="img" aria-label="Больше 300 отзывов">
+          <div class="numeral" aria-hidden="true"><span id="review-count">300</span><span class="plus">+</span></div>
+          <figcaption aria-hidden="true">отзывов</figcaption>
+        </figure>
       </div>
     </section>
     <section class="shell section contacts" id="contacts">
@@ -101,7 +113,6 @@
           <a href="https://t.me/+LMT0TNdQpa45Yzgy"><h3>Отзывы</h3><span class="arrow external-icon" aria-hidden="true"></span><p>Хочешь посмотреть отзывы? Они здесь.</p></a>
         </div>
       </div>
-      <p class="sr-only" id="copy-status" role="status"></p>
     </section>
     </div>
   </main>
@@ -112,6 +123,7 @@
     </div>
     <div class="shell secret-row"><button type="button" id="hint" aria-haspopup="dialog">подсказка</button></div>
   </footer>
+  <p class="notice" id="copy-status" role="status"></p>
   <dialog id="beyend" aria-labelledby="beyend-title">
     <div class="modal">
       <h2 id="beyend-title">Beyend</h2>
