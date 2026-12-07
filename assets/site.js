@@ -9,13 +9,37 @@ const navLinks = [...navigation.querySelectorAll('a')];
 const sections = navLinks.map(link => document.querySelector(link.hash));
 const hero = sections[0];
 const heroArt = document.querySelector('.hero-art');
+const heroVideo = document.querySelector('#hero-video');
+const motionControl = document.querySelector('.motion-control');
+let heroVisible = false;
+let backgroundPaused = false;
+let playbackRequested = false;
+
+const root = document.documentElement;
+const connection = navigator.connection;
+const limitedDevice = () => connection?.saveData ||
+  (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+  (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+
+function updateEffects() {
+  root.dataset.effects = motion.matches || limitedDevice() ? 'low' : pointer.matches ? 'high' : 'medium';
+  root.toggleAttribute('data-paused', document.hidden);
+  queueScroll();
+  updateBackground();
+}
 
 function showImage(image) {
   image.hidden = !image.naturalWidth;
 }
 
-heroArt.addEventListener('load', () => showImage(heroArt));
-if (heroArt.complete) showImage(heroArt);
+function updateHeroArt() {
+  showImage(heroArt);
+  hero.classList.toggle('has-art', !heroArt.hidden);
+}
+
+heroArt.addEventListener('load', updateHeroArt);
+heroArt.addEventListener('error', updateHeroArt);
+if (heroArt.complete) updateHeroArt();
 
 function setMenu(open) {
   menu.setAttribute('aria-expanded', String(open));
@@ -50,19 +74,56 @@ function updateScroll() {
     if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   });
-  const offset = motion.matches || pointer.matches === false ? 0 : Math.min(scrollY * .12, 72);
-  hero.style.setProperty('--parallax', offset + 'px');
+  const offset = root.dataset.effects === 'high' ? Math.min(scrollY * .055, 22) : 0;
+  hero.style.setProperty('--pan-y', offset + 'px');
 }
 function queueScroll() {
   if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
 }
 addEventListener('scroll', queueScroll, { passive: true });
 addEventListener('resize', queueScroll);
-motion.addEventListener('change', queueScroll);
+motion.addEventListener('change', updateEffects);
+pointer.addEventListener('change', updateEffects);
+connection?.addEventListener('change', updateEffects);
+document.addEventListener('visibilitychange', updateEffects);
+updateEffects();
 updateScroll();
 
+function updateBackground() {
+  const effectsAllowed = root.dataset.effects !== 'low';
+  motionControl.hidden = !effectsAllowed;
+  hero.classList.toggle('background-paused', backgroundPaused);
+  motionControl.textContent = backgroundPaused ? 'Запустить фон' : 'Остановить фон';
+
+  const shouldPlay = effectsAllowed && heroVisible && !document.hidden && !backgroundPaused;
+  if (playbackRequested === shouldPlay) return;
+  playbackRequested = shouldPlay;
+  if (!shouldPlay) {
+    heroVideo.pause();
+    return;
+  }
+
+  if (!heroVideo.hasAttribute('src')) heroVideo.src = heroVideo.dataset.src;
+  heroVideo.hidden = false;
+  heroVideo.play().catch(() => {
+    if (heroVideo.error) heroVideo.hidden = true;
+  });
+}
+
+heroVideo.addEventListener('playing', () => heroVideo.classList.add('is-playing'));
+heroVideo.addEventListener('error', () => {
+  heroVideo.hidden = true;
+  heroVideo.classList.remove('is-playing');
+});
+motionControl.addEventListener('click', () => {
+  backgroundPaused = !backgroundPaused;
+  updateBackground();
+});
+
 const visibility = new IntersectionObserver(([entry]) => {
-  hero.classList.toggle('in-view', entry.isIntersecting);
+  heroVisible = entry.isIntersecting;
+  hero.classList.toggle('in-view', heroVisible);
+  updateBackground();
 });
 visibility.observe(hero);
 
@@ -80,21 +141,42 @@ document.querySelectorAll('.reveal').forEach(element => {
   }
 });
 
-function trackLight(element, variable) {
-  element.addEventListener('pointermove', event => {
-    if (!pointer.matches || motion.matches || event.pointerType === 'touch') return;
-    const rect = element.getBoundingClientRect();
-    element.style.setProperty(variable + '-x', 100 * (event.clientX - rect.left) / rect.width + '%');
-    element.style.setProperty(variable + '-y', 100 * (event.clientY - rect.top) / rect.height + '%');
+let lightFrame = 0;
+hero.addEventListener('pointermove', event => {
+  if (root.dataset.effects !== 'high' || event.pointerType === 'touch') return;
+  cancelAnimationFrame(lightFrame);
+  lightFrame = requestAnimationFrame(() => {
+    const rect = hero.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    hero.style.setProperty('--light-x', 58 + x * 30 + '%');
+    hero.style.setProperty('--light-y', 25 + y * 40 + '%');
+    hero.style.setProperty('--pan-x', (x - .5) * 10 + 'px');
   });
-  element.addEventListener('pointerleave', () => {
-    element.style.removeProperty(variable + '-x');
-    element.style.removeProperty(variable + '-y');
-  });
-}
+});
+hero.addEventListener('pointerleave', () => {
+  cancelAnimationFrame(lightFrame);
+  for (const property of ['--light-x', '--light-y', '--pan-x']) hero.style.removeProperty(property);
+});
 
-trackLight(hero, '--light');
-document.querySelectorAll('.contact').forEach(card => trackLight(card, '--card'));
+const count = document.querySelector('#review-count');
+const counterObserver = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  counterObserver.disconnect();
+  if (motion.matches) return;
+  const started = performance.now();
+  function countUp(now) {
+    if (motion.matches || document.hidden) {
+      count.textContent = '300';
+      return;
+    }
+    const progress = Math.min((now - started) / 860, 1);
+    count.textContent = Math.round(300 * (1 - (1 - progress) ** 3));
+    if (progress < 1) requestAnimationFrame(countUp);
+  }
+  requestAnimationFrame(countUp);
+}, { threshold: .35 });
+counterObserver.observe(count.closest('.review-number'));
 
 async function copyHandle(handle) {
   try {
@@ -122,18 +204,26 @@ async function copyHandle(handle) {
 const status = document.querySelector('#copy-status');
 document.querySelectorAll('[data-copy]').forEach(button => {
   let reset;
-  const original = button.innerHTML;
+  const feedback = button.querySelector('.copy-feedback');
+  const original = feedback?.textContent ?? button.innerHTML;
+  function showFeedback(message) {
+    if (feedback) feedback.textContent = message;
+    else button.textContent = message;
+  }
   button.addEventListener('click', async () => {
     const handle = button.dataset.copy;
     clearTimeout(reset);
     if (await copyHandle(handle)) {
-      button.textContent = 'Скопировано';
+      showFeedback('Скопировано');
       status.textContent = handle + ' скопирован';
     } else {
-      button.textContent = 'Не удалось скопировать';
+      showFeedback('Не удалось скопировать');
       status.textContent = 'Автокопирование недоступно. Имя пользователя ' + handle;
     }
-    reset = setTimeout(() => { button.innerHTML = original; }, 1800);
+    reset = setTimeout(() => {
+      if (feedback) feedback.textContent = original;
+      else button.innerHTML = original;
+    }, 1800);
   });
 });
 
